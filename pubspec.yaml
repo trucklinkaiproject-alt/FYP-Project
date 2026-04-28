@@ -37,6 +37,10 @@ dependencies:
   firebase_core:
   cloud_firestore:
   firebase_auth: 
+  flutter_bloc: ^9.1.1
+  equatable: ^2.0.8
+  get_it: ^9.2.1
+  uuid: ^4.5.3
 
 dev_dependencies:
   flutter_test:

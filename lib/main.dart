@@ -1,121 +1,92 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+
+import 'core/router/app_router.dart';
+import 'features/orders/domain/repositories/order_repository.dart';
+import 'features/orders/data/repositories/mock_order_repository_impl.dart';
+import 'features/orders/domain/usecases/get_recent_orders.dart';
+import 'features/orders/domain/usecases/get_brokers.dart';
+import 'features/orders/domain/usecases/create_order.dart';
+import 'features/orders/presentation/cubit/order_cubit.dart';
+
+// Broker imports
+import 'features/broker/domain/repositories/broker_repository.dart';
+import 'features/broker/data/repositories/mock_broker_repository_impl.dart';
+import 'features/broker/domain/usecases/get_dashboard_data.dart';
+import 'features/broker/domain/usecases/get_requests.dart';
+import 'features/broker/domain/usecases/submit_quote.dart';
+import 'features/broker/domain/usecases/get_transporters.dart';
+import 'features/broker/domain/usecases/assign_transport.dart';
+import 'features/broker/domain/usecases/get_broker_orders.dart';
+import 'features/broker/domain/usecases/get_document.dart';
+import 'features/broker/presentation/cubit/broker_dashboard_cubit.dart';
+import 'features/broker/presentation/cubit/broker_request_cubit.dart';
+import 'features/broker/presentation/cubit/broker_transport_cubit.dart';
+import 'features/broker/presentation/cubit/broker_order_cubit.dart';
+import 'features/broker/presentation/cubit/broker_document_cubit.dart';
+
+final sl = GetIt.instance; // Service Locator
+
+void setupLocator() {
+  // --- Shipper/Customer ---
+  sl.registerLazySingleton<OrderRepository>(() => MockOrderRepositoryImpl());
+  sl.registerLazySingleton(() => GetRecentOrders(sl()));
+  sl.registerLazySingleton(() => GetBrokers(sl()));
+  sl.registerLazySingleton(() => CreateOrder(sl()));
+  sl.registerFactory(
+    () => OrderCubit(getRecentOrders: sl(), getBrokers: sl(), createOrder: sl()),
+  );
+
+  // --- Broker Module ---
+  sl.registerLazySingleton<BrokerRepository>(() => MockBrokerRepositoryImpl());
+  sl.registerLazySingleton(() => GetDashboardData(sl()));
+  sl.registerLazySingleton(() => GetRequests(sl()));
+  sl.registerLazySingleton(() => SubmitQuote(sl()));
+  sl.registerLazySingleton(() => GetTransporters(sl()));
+  sl.registerLazySingleton(() => AssignTransport(sl()));
+  sl.registerLazySingleton(() => GetBrokerOrders(sl()));
+  sl.registerLazySingleton(() => GetDocument(sl()));
+
+  sl.registerFactory(() => BrokerDashboardCubit(getDashboardData: sl()));
+  sl.registerFactory(() => BrokerRequestCubit(getRequests: sl(), submitQuote: sl()));
+  sl.registerFactory(() => BrokerTransportCubit(getTransporters: sl(), assignTransport: sl()));
+  sl.registerFactory(() => BrokerOrderCubit(getBrokerOrders: sl()));
+  sl.registerFactory(() => BrokerDocumentCubit(getDocument: sl()));
+}
 
 void main() {
-  runApp(const MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  setupLocator();
+  runApp(const TruckLinkApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  // This widget is the root of your application.
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'TruckLink AI',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'TruckLink AI Home Page'),
-    );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
+class TruckLinkApp extends StatelessWidget {
+  const TruckLinkApp({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<OrderCubit>(create: (_) => sl<OrderCubit>()),
+        // Broker providers
+        BlocProvider<BrokerDashboardCubit>(create: (_) => sl<BrokerDashboardCubit>()),
+        BlocProvider<BrokerRequestCubit>(create: (_) => sl<BrokerRequestCubit>()),
+        BlocProvider<BrokerTransportCubit>(create: (_) => sl<BrokerTransportCubit>()),
+        BlocProvider<BrokerOrderCubit>(create: (_) => sl<BrokerOrderCubit>()),
+        BlocProvider<BrokerDocumentCubit>(create: (_) => sl<BrokerDocumentCubit>()),
+      ],
+      child: MaterialApp(
+        title: 'TruckLink AI',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          primarySwatch: Colors.blue,
+          fontFamily:
+              'Roboto', // Default fallback, but UI matching implies system sans-serif like Roboto/SF Pro
+          visualDensity: VisualDensity.adaptivePlatformDensity,
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+        initialRoute: AppRouter.roleSelection,
+        onGenerateRoute: AppRouter.generateRoute,
       ),
     );
   }
