@@ -76,7 +76,7 @@ class _BrokerDashboardPageState extends State<BrokerDashboardPage> {
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(25.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -173,7 +173,7 @@ class _BrokerDashboardPageState extends State<BrokerDashboardPage> {
            } else if (index == 2) {
              Navigator.pushReplacementNamed(context, '/broker-documents');
            } else if (index == 3) {
-             Navigator.pushReplacementNamed(context, AppRouter.profile);
+             //Navigator.pushReplacementNamed(context, AppRouter.profile);
            }
         },
       ),
