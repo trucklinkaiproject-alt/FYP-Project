@@ -100,7 +100,9 @@ class RoleSelectionPage extends StatelessWidget {
                 subtitle: 'Deliver & Update Status',
                 icon: Icons.local_shipping_outlined,
                 color: AppColors.tertiaryGreen,
-                onTap: () {},
+                onTap: () {
+                  Navigator.pushNamed(context, AppRouter.transporterLogin);
+                },
               ),
             ],
           ),

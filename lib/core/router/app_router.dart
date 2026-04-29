@@ -15,6 +15,15 @@ import '../../features/broker/presentation/pages/assign_transport_page.dart';
 import '../../features/broker/presentation/pages/broker_active_orders_page.dart';
 import '../../features/broker/presentation/pages/document_page.dart';
 
+// Transporter imports
+import '../../features/transporter_driver/data/models/transporter_models.dart';
+import '../../features/transporter_driver/presentation/pages/transporter_login_page.dart';
+import '../../features/transporter_driver/presentation/pages/transporter_dashboard_page.dart';
+import '../../features/transporter_driver/presentation/pages/transporter_order_detail_page.dart';
+import '../../features/transporter_driver/presentation/pages/transporter_update_status_page.dart';
+import '../../features/transporter_driver/presentation/pages/transporter_profile_page.dart';
+import '../../features/transporter_driver/presentation/pages/transporter_notifications_page.dart';
+
 class AppRouter {
   static const String roleSelection = '/';
   static const String dashboard = '/dashboard';
@@ -31,6 +40,13 @@ class AppRouter {
   static const String brokerOrders = '/broker-orders';
   static const String brokerDocumentDetail = '/broker-document-detail';
   static const String brokerDocuments = '/broker-documents'; // Dummy placeholder
+
+  static const String transporterLogin = '/transporter-login';
+  static const String transporterDashboard = '/transporter-dashboard';
+  static const String transporterOrderDetail = '/transporter-order-detail';
+  static const String transporterUpdateStatus = '/transporter-update-status';
+  static const String transporterProfile = '/transporter-profile';
+  static const String transporterNotifications = '/transporter-notifications';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -66,6 +82,24 @@ class AppRouter {
       case brokerDocuments:
          // For now reuse document page with dummy argument or a dummy list if needed. Let's just route back to dashboard for dummy documents
         return MaterialPageRoute(builder: (_) => const BrokerDashboardPage());
+        
+      case transporterLogin:
+        return MaterialPageRoute(builder: (_) => const TransporterLoginPage());
+      case transporterDashboard:
+        return MaterialPageRoute(builder: (_) => const TransporterDashboardPage());
+      case transporterOrderDetail:
+        return MaterialPageRoute(
+          builder: (_) => TransporterOrderDetailPage(order: settings.arguments as DeliveryOrder),
+        );
+      case transporterUpdateStatus:
+        return MaterialPageRoute(
+          builder: (_) => TransporterUpdateStatusPage(order: settings.arguments as DeliveryOrder),
+        );
+      case transporterProfile:
+        return MaterialPageRoute(builder: (_) => const TransporterProfilePage());
+      case transporterNotifications:
+        return MaterialPageRoute(builder: (_) => const TransporterNotificationsPage());
+
       default:
         return MaterialPageRoute(
           builder: (_) => Scaffold(
